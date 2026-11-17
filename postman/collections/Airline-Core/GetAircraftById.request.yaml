@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: http://localhost:5002/api/aircrafts/1
+method: GET
+order: 6000

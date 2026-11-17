@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: http://localhost:5004/api/cities
+method: GET
+order: 2000

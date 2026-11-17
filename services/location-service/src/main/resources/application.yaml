@@ -1,0 +1,14 @@
+server:
+  port: 5004
+spring:
+  config:
+    import: "optional:file:.env[.properties],optional:file:../../.env[.properties]"
+  application:
+    name: location-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/airline_location_db
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update

@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: http://localhost:5001/api/users
+method: GET
+order: 3000

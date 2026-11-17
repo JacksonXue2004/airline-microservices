@@ -1,0 +1,54 @@
+$kind: http-request
+description: ""
+url: http://localhost:5002/api/aircrafts
+method: POST
+headers:
+  X-User-Id: "1"
+body:
+  type: json
+  content: "{\r
+
+    \    \"code\": \"CRJ900-IND887\",\r
+
+    \    \"model\": \"CRJ900\",\r
+
+    \    \"manufacturer\": \"Bombardier\",\r
+
+    \    \"seatingCapacity\": 90,\r
+
+    \r
+
+    \    \"economySeats\": 80,\r
+
+    \    \"premiumEconomySeats\": 7,\r
+
+    \    \"businessSeats\": 2,\r
+
+    \    \"firstClassSeats\": 1,\r
+
+    \r
+
+    \    \"rangeKm\": 2956,\r
+
+    \    \"cruisingSpeedKmh\": 830,\r
+
+    \    \"maxAltitudeFt\": 41000,\r
+
+    \    \"yearOfManufacture\": 2017,\r
+
+    \r
+
+    \    \"registrationDate\": \"2017-07-25\",\r
+
+    \    \"nextMaintenanceDate\": \"2026-10-05\",\r
+
+    \r
+
+    \    \"status\": \"ACTIVE\",\r
+
+    \    \"isAvailable\": true,\r
+
+    \    \"currentAirportId\": 1\r
+
+    }"
+order: 4000

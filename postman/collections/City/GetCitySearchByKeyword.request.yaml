@@ -1,0 +1,10 @@
+$kind: http-request
+description: ""
+url: http://localhost:5004/api/cities/search?keyword=pune
+method: GET
+queryParams:
+  - key: keyword
+    value: pune
+    disabled: false
+    description: ""
+order: 3000

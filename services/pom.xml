@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- services/pom.xml 现在主要扮演的是 Aggregator + 中间 Parent -->
+
+    <!-- parent pom（root project）是什么 -->
+    <parent>
+        <groupId>com.yu</groupId>
+        <artifactId>airline-microservices</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+        <!-- 告诉maven去哪里找parent pom -->
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <!-- 当前pom的信息 -->
+    <artifactId>services</artifactId>
+    <packaging>pom</packaging>
+    <name>Business Services</name>
+    <description>Aggregator for all business microservices (user, flight, booking, etc,)</description>
+
+
+    <!-- services 下有哪些子项目 -->
+    <modules>
+        <module>location-service</module>
+        <module>user-service</module>
+        <module>airline-core-service</module>
+        <module>flight-ops-service</module>
+    </modules>
+
+
+
+</project>

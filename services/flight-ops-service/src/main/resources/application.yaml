@@ -1,0 +1,14 @@
+server:
+  port: 5005
+spring:
+  config:
+    import: "optional:file:.env[.properties],optional:file:../../.env[.properties]"
+  application:
+    name: flight-ops-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/airline_flight_db
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update

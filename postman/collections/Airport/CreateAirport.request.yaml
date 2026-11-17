@@ -1,0 +1,36 @@
+$kind: http-request
+description: ""
+url: http://localhost:5004/api/airports
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"iataCode\": \"BOM\",\r
+
+    \    \"name\": \"Chhatrapati Shivaji Maharaj International Airport\",\r
+
+    \    \"detailedName\": \"Chhatrapati Shivaji Maharaj International Airport - Terminal 2\",\r
+
+    \    \"timeZone\": \"Asia/Kolkata\",\r
+
+    \    \"address\":{\r
+
+    \        \"street\": \"Sahar Airport Road\",\r
+
+    \        \"postalCode\": \"400099\"\r
+
+    \    },\r
+
+    \    \"cityId\": 2,\r
+
+    \    \"geoCode\": {\r
+
+    \        \"latitude\": 19.0896,\r
+
+    \        \"longitude\": 72.8656\r
+
+    \    }\r
+
+    }"
+order: 1000

@@ -1,0 +1,22 @@
+$kind: http-request
+description: ""
+url: http://localhost:5004/api/cities
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"name\":\"Mumbai\",\r
+
+    \    \"cityCode\": \"BOM\",\r
+
+    \    \"countryCode\": \"IN\",\r
+
+    \    \"countryName\": \"India\",\r
+
+    \    \"regionCode\": \"MH\",\r
+
+    \    \"timeZoneOffset\": \"+05:30\"\r
+
+    }"
+order: 1000

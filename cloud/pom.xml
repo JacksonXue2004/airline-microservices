@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- cloud/pom.xml 现在主要扮演的是 Aggregator + 中间 Parent -->
+
+    <!-- parent pom（root project）是什么 -->
+    <parent>
+        <groupId>com.yu</groupId>
+        <artifactId>airline-microservices</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+        <!-- 告诉maven去哪里找parent pom -->
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <!-- 当前pom的信息 -->
+    <artifactId>cloud</artifactId>
+    <packaging>pom</packaging>
+    <name>Cloud Infrastructure</name>
+    <description>Aggregator for Cloud Infrastructure modules (Eureka, Config, Gateway)</description>
+
+
+    <!-- cloud infra下有哪些子项目 -->
+    <modules>
+        <!-- cloud infra下有哪些子项目 -->
+        <!-- cloud infra下有哪些子项目 -->
+        <!-- cloud infra下有哪些子项目 -->
+    </modules>
+
+
+
+</project>

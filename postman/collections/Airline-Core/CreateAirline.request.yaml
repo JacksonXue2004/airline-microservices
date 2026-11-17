@@ -1,0 +1,38 @@
+$kind: http-request
+description: ""
+url: http://localhost:5002/api/airlines
+method: POST
+headers:
+  X-User-Id: "1"
+body:
+  type: json
+  content: "{\r
+
+    \    \"iataCode\": \"SH\",\r
+
+    \    \"icaoCode\": \"SHM\",\r
+
+    \    \"name\": \"Shyam Airline\",\r
+
+    \    \"alias\": \"VK\",\r
+
+    \    \"country\": \"India\",\r
+
+    \    \"logoUrl\": \"https://cdn.pixabay.com/photo/2016/06/22/08/40/atom-1472657_1280.png\",\r
+
+    \    \"website\": \"https://www.shyama-airline.com\",\r
+
+    \    \"status\": \"ACTIVE\",\r
+
+    \    \"alliance\": \"Star Alliance\",\r
+
+    \    \"supportPhone\": \"+91-22-28592828\",\r
+
+    \    \"supportEmail\": \"support@airIndia.com\",\r
+
+    \    \"supportHours\": \"09:00AM to 06:00PM\",\r
+
+    \    \"headquartersCityId\": 1\r
+
+    }"
+order: 1000

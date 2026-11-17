@@ -1,0 +1,20 @@
+$kind: http-request
+description: ""
+url: http://localhost:5001/auth/signup
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"fullName\":\"Test Passenger\",\r
+
+    \    \"email\": \"test.passenger@example.com\",\r
+
+    \    \"password\": \"Test@12345\",\r
+
+    \    \"userName\": \"yiyu\",\r
+
+    \    \"role\": \"ROLE_AIRLINE_OWNER\"\r
+
+    }"
+order: 1000
