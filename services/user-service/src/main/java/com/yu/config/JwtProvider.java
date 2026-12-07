@@ -24,11 +24,14 @@ public class JwtProvider {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateToken(Authentication auth, Long userId){
+    public String generateToken(Authentication auth, Long userId, Long airlineId){
         Collection<? extends GrantedAuthority> authorities = auth.getAuthorities();
         String roles = populateAuthorities(authorities);
         String jwt = Jwts.builder()
                 .issuedAt(new Date())
+                .issuer("airline-user-service")
+                .id(java.util.UUID.randomUUID().toString())
+                .claim("airlineId", airlineId)
                 .expiration(new Date(System.currentTimeMillis() + 86400000))
                 .claim("email", auth.getName())
                 .claim("authorities",roles)

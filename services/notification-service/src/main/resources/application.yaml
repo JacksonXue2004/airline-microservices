@@ -1,0 +1,14 @@
+spring.application.name: notification-service
+spring.main.web-application-type: none
+eureka.client.enabled: false
+spring.datasource.url: jdbc:h2:file:./data/notifications
+spring.sql.init.mode: always
+spring.kafka.bootstrap-servers: ${KAFKA_SERVERS:kafka:9092}
+spring.kafka.consumer.auto-offset-reset: earliest
+spring.kafka.consumer.enable-auto-commit: false
+spring.kafka.listener.ack-mode: record
+spring.mail.host: mailpit
+spring.mail.port: 1025
+spring.mail.properties.mail.smtp.connectiontimeout: 2500
+spring.mail.properties.mail.smtp.timeout: 3000
+spring.mail.properties.mail.smtp.writetimeout: 3000

@@ -23,6 +23,8 @@
 
     <!-- cloud infra下有哪些子项目 -->
     <modules>
+        <module>gateway</module>
+        <module>discovery</module>
         <!-- cloud infra下有哪些子项目 -->
         <!-- cloud infra下有哪些子项目 -->
         <!-- cloud infra下有哪些子项目 -->

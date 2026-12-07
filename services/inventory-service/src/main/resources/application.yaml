@@ -1,0 +1,6 @@
+server.port: 5011
+spring.application.name: inventory-service
+spring.sql.init.mode: always
+eureka.client.enabled: ${DISCOVERY_ENABLED:false}
+eureka.client.service-url.defaultZone: ${DISCOVERY_URL:http://localhost:8761/eureka/}
+eureka.instance.prefer-ip-address: true

@@ -14,7 +14,7 @@ public interface FlightRepository extends JpaRepository<Flight, Long> {
 
     @Query("""
 select f from Flight f
-where f.airlineId =: airlineId
+where f.airlineId = :airlineId
 and (:depId is null or f.departureAirportId = :depId)
 and (:arrId is null or f.arrivalAirportId = :arrId)
 """)

@@ -46,8 +46,9 @@ public class FlightInstanceMapper {
                 .id(flightInstance.getId())
                 .flightId(flightInstance.getFlight() != null ? flightInstance.getFlight().getId() : null)
                 .flightNumber(flightInstance.getFlight() != null ? flightInstance.getFlight().getFlightNumber() : null)
-                .aircraftId(flightInstance.getFlight().getAirlineId())
-                .aircraftModel(aircraftResponse.getModel())
+                .aircraftId(flightInstance.getFlight().getAircraftId())
+                .aircraftModel(flightInstance.getAircraftModel())
+                .fareUsd(flightInstance.getFareUsd())
                 .aircraftCode(aircraftResponse.getCode())
                 .airlineId(flightInstance.getAirlineId())
                 .airlineName(airlineResponse.getName())
@@ -73,7 +74,7 @@ public class FlightInstanceMapper {
         if (flightInstanceRequest.getArrivalAirportId() != null) flightInstance.setArrivalAirportId(flightInstanceRequest.getArrivalAirportId());
         if (flightInstanceRequest.getAvailableSeats() != null) flightInstance.setAvailableSeats(flightInstanceRequest.getAvailableSeats());
         if (flightInstanceRequest.getStatus() != null) flightInstance.setStatus(flightInstanceRequest.getStatus());
-        if (flightInstanceRequest.getMinAdvanceBookingDays() != null) flightInstance.setMinAdvanceBookingDays(flightInstance.getMinAdvanceBookingDays());
+        if (flightInstanceRequest.getMinAdvanceBookingDays() != null) flightInstance.setMinAdvanceBookingDays(flightInstanceRequest.getMinAdvanceBookingDays());
         if (flightInstanceRequest.getMaxAdvanceBookingDays() != null) flightInstance.setMaxAdvanceBookingDays(flightInstanceRequest.getMaxAdvanceBookingDays());
         if (flightInstanceRequest.getIsActive() != null) flightInstance.setIsActive(flightInstanceRequest.getIsActive());
 

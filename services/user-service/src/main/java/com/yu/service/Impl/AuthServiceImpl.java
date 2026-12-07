@@ -41,14 +41,15 @@ public class AuthServiceImpl implements AuthService {
         if(existingUser != null){
             throw new Exception("email already registered");
         }
-        if(req.getRole() == UserRole.ROLE_ADMIN){
-            throw new Exception("you cannot sign up system admins");
+        if(req.getRole() != null && req.getRole() != UserRole.ROLE_USER){
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "Public signup creates passenger accounts");
         }
         User newUser = User.builder()
                 .email(req.getEmail())
                 .password(passwordEncoder.encode(req.getPassword()))
                 .phone(req.getPhone())
-                .role(req.getRole())
+                .role(UserRole.ROLE_USER)
                 .fullName(req.getFullName())
                 .lastLogin(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
@@ -56,9 +57,9 @@ public class AuthServiceImpl implements AuthService {
                 .build();
         User saveUser = userRepository.save(newUser);
         Authentication authentication = new UsernamePasswordAuthenticationToken(saveUser.getEmail()
-                , saveUser.getPassword()
+                , null, java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_USER"))
         );
-        String jwt = jwtProvider.generateToken(authentication, saveUser.getId());
+        String jwt = jwtProvider.generateToken(authentication, saveUser.getId(), null);
         AuthResponse authResponse = new AuthResponse();
         authResponse.setJwt(jwt);
         authResponse.setUser(UserMapper.toDTO(saveUser));
@@ -83,7 +84,7 @@ public class AuthServiceImpl implements AuthService {
         user.setLastLogin(LocalDateTime.now());
         userRepository.save(user);
 
-        String jwt = jwtProvider.generateToken(authentication, user.getId());
+        String jwt = jwtProvider.generateToken(authentication, user.getId(), user.getAirlineId());
         AuthResponse authResponse = new AuthResponse();
         authResponse.setJwt(jwt);
         authResponse.setUser(UserMapper.toDTO(user));

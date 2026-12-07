@@ -1,0 +1,22 @@
+server.port: 8080
+spring.application.name: gateway
+eureka.client.service-url.defaultZone: ${DISCOVERY_URL:http://localhost:8761/eureka/}
+eureka.client.registry-fetch-interval-seconds: 5
+spring.data.redis.timeout: 2s
+spring.data.redis.connect-timeout: 2s
+spring.cloud.gateway.server.webflux.routes:
+  - id: payments
+    uri: lb://payment-service
+    predicates: ["Path=/api/payments/**"]
+  - id: users
+    uri: lb://user-service
+    predicates: ["Path=/auth/**,/api/users/**"]
+  - id: bookings
+    uri: lb://booking-service
+    predicates: ["Path=/api/bookings,/api/bookings/**"]
+  - id: flights
+    uri: lb://flight-ops-service
+    predicates: ["Path=/api/flights/**,/api/flight-instances/**"]
+  - id: airlines
+    uri: lb://airline-core-service
+    predicates: ["Path=/api/airlines/**,/api/fleet"]

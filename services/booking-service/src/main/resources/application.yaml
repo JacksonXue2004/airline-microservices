@@ -1,0 +1,12 @@
+spring.kafka.bootstrap-servers: ${KAFKA_SERVERS:kafka:9092}
+spring.kafka.consumer.auto-offset-reset: earliest
+spring.kafka.producer.properties.max.block.ms: 3000
+spring.kafka.producer.acks: all
+spring.kafka.consumer.enable-auto-commit: false
+spring.kafka.listener.ack-mode: record
+server.port: 5012
+spring.application.name: booking-service
+spring.sql.init.mode: always
+eureka.client.enabled: ${DISCOVERY_ENABLED:false}
+eureka.client.service-url.defaultZone: ${DISCOVERY_URL:http://localhost:8761/eureka/}
+eureka.instance.prefer-ip-address: true

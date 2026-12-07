@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class FlightServiceImpl implements FlightService {
 
+    private final com.yu.service.FlightSearchCache cache;
     private final FlightRepository flightRepository;
 
     @Override
@@ -61,6 +62,7 @@ public class FlightServiceImpl implements FlightService {
         }
         FlightMapper.updateEntity(flightRequest, existing);
         Flight updated = flightRepository.save(existing);
+        cache.invalidate();
         return convertToFlightResponse(updated);
     }
 
@@ -71,6 +73,7 @@ public class FlightServiceImpl implements FlightService {
         );
         existing.setStatus(status);
         Flight updated = flightRepository.save(existing);
+        cache.invalidate();
         return convertToFlightResponse(updated);
     }
 
@@ -80,6 +83,7 @@ public class FlightServiceImpl implements FlightService {
                 () -> new Exception("flight not found with given id")
         );
         flightRepository.delete(existing);
+        cache.invalidate();
     }
 
     public FlightResponse convertToFlightResponse(Flight flight){

@@ -80,8 +80,14 @@ public class Aircraft {
     private Instant updatedAt;
 
     public Integer getTotalSeats(){
-        return economySeats + premiumEconomySeats
-                + firstClassSeats + businessSeats;
+        return Math.toIntExact(configuredSeats());
+    }
+
+    public long configuredSeats(){
+        return (long) java.util.Objects.requireNonNullElse(economySeats,0)
+                + java.util.Objects.requireNonNullElse(premiumEconomySeats,0)
+                + java.util.Objects.requireNonNullElse(businessSeats,0)
+                + java.util.Objects.requireNonNullElse(firstClassSeats,0);
     }
 
     public boolean isOperational(){

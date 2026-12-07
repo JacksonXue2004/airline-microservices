@@ -35,6 +35,7 @@ public class FlightInstanceResponse {
     private String formattedDuration;
 
     private Integer totalSeats;
+    private java.math.BigDecimal fareUsd;
     private Integer availableSeats;
 
     private FlightStatus status;

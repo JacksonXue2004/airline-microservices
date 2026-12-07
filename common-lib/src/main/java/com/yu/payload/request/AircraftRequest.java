@@ -16,27 +16,31 @@ import java.time.LocalDate;
 public class AircraftRequest {
 
         @NotBlank(message = "Aircraft code is required")
+        @jakarta.validation.constraints.Size(max=255)
         private String code;
 
         @NotBlank(message = "Aircraft model is required")
+        @jakarta.validation.constraints.Size(max=255)
         private String model;
 
         @NotBlank(message = "Manufacturer is required")
+        @jakarta.validation.constraints.Size(max=50)
         private String manufacturer;
 
 
+        @NotNull
         @Positive(message = "Seating capacity must be positive")
         private Integer seatingCapacity;
 
-        @Positive(message = "Economy seats must be positive")
+        @jakarta.validation.constraints.PositiveOrZero
         private Integer economySeats;
 
-        @Positive(message = "premium economy seats must be positive")
+        @jakarta.validation.constraints.PositiveOrZero
         private Integer premiumEconomySeats;
 
-        @Positive(message = "business seats must be positive")
+        @jakarta.validation.constraints.PositiveOrZero
         private Integer businessSeats;
-        @Positive(message = "First class seats must be positive")
+        @jakarta.validation.constraints.PositiveOrZero
         private Integer firstClassSeats;
 
         @Positive(message = "Cruising speed must be positive")

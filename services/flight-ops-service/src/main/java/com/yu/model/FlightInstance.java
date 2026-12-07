@@ -36,6 +36,12 @@ public class FlightInstance {
     @Column(nullable = false)
     private Long scheduleId;
 
+    private String originCode;
+    private String destinationCode;
+    private String aircraftModel;
+    @Column(precision = 10, scale = 2)
+    private java.math.BigDecimal fareUsd;
+
     private LocalDateTime departureDateTime;
 
     private LocalDateTime arrivalDateTime;

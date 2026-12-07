@@ -7,6 +7,9 @@ import java.util.List;
 
 public interface AircraftService {
 
+    AircraftResponse register(Long airlineId, AircraftRequest request);
+    List<AircraftResponse> fleet(Long airlineId);
+
     AircraftResponse createAircraft(AircraftRequest aircraftRequest, Long ownerId) throws Exception;
     AircraftResponse updateAircraft(Long id, AircraftRequest request, Long ownerId) throws Exception;
 

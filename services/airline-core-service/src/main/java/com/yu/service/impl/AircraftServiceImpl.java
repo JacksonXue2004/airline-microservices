@@ -25,14 +25,40 @@ public class AircraftServiceImpl implements AircraftService {
                 () -> new Exception("airline not exist for this ownerId")
         );
 
+        return saveNew(aircraftRequest,airline);
+    }
+
+    @Override
+    public AircraftResponse register(Long airlineId,AircraftRequest request) {
+        Airline airline=airlineRepository.findById(airlineId).orElseThrow(
+                () -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        return saveNew(request,airline);
+    }
+
+    @Override
+    public List<AircraftResponse> fleet(Long airlineId) {
+        return aircraftRepository.findByAirlineId(airlineId).stream().map(AircraftMapper::toResponse).toList();
+    }
+
+    private AircraftResponse saveNew(AircraftRequest aircraftRequest,Airline airline) {
         Aircraft aircraft = AircraftMapper.toEntity(aircraftRequest, airline);
         if (aircraftRepository.existsByCode(aircraft.getCode())){
-            throw new Exception("code already exist with another aircraft");
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Aircraft code already registered");
         }
-        if (aircraft.getSeatingCapacity() < aircraft.getTotalSeats()){
-            throw new Exception("Total configured seats cannot exceed seating capacity");
+        validateLayout(aircraft);
+        try {
+            return AircraftMapper.toResponse(aircraftRepository.saveAndFlush(aircraft));
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            if (aircraftRepository.existsByCode(aircraft.getCode()))
+                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Aircraft code already registered");
+            throw ex;
         }
-        return AircraftMapper.toResponse(aircraftRepository.save(aircraft));
+    }
+
+    private void validateLayout(Aircraft aircraft) {
+        long seats=aircraft.configuredSeats();
+        if (seats < 1 || seats > aircraft.getSeatingCapacity())
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"Configured seats must be between one and capacity");
     }
 
     @Override
@@ -50,6 +76,7 @@ public class AircraftServiceImpl implements AircraftService {
             throw new Exception("code already exist with another aircraft");
         }
         AircraftMapper.updateEntity(aircraft, request);
+        validateLayout(aircraft);
         return AircraftMapper.toResponse(
                 aircraftRepository.save(aircraft)
         );

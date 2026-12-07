@@ -1,0 +1,6 @@
+server.port: 5010
+spring.application.name: fare-service
+spring.sql.init.mode: always
+eureka.client.enabled: ${DISCOVERY_ENABLED:false}
+eureka.client.service-url.defaultZone: ${DISCOVERY_URL:http://localhost:8761/eureka/}
+eureka.instance.prefer-ip-address: true

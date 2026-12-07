@@ -1,0 +1,11 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>com.yu</groupId><artifactId>cloud</artifactId><version>0.0.1-SNAPSHOT</version></parent>
+  <artifactId>discovery</artifactId>
+  <dependencies>
+    <dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-starter-netflix-eureka-server</artifactId></dependency>
+  </dependencies>
+  <build><plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId>
+    <executions><execution><goals><goal>repackage</goal></goals></execution></executions>
+  </plugin></plugins></build>
+</project>

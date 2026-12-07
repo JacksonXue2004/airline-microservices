@@ -35,7 +35,10 @@ public class FlightInstanceRequest {
     @NotNull(message = "Arrival date-time is required")
     private LocalDateTime arrivalDateTime;
 
-    @NotNull(message = "Total seats is required")
+    @jakarta.validation.constraints.DecimalMin("0.01")
+    @jakarta.validation.constraints.Digits(integer = 8, fraction = 2)
+    private java.math.BigDecimal fareUsd;
+
     @Positive
     private Integer totalSeats;
 

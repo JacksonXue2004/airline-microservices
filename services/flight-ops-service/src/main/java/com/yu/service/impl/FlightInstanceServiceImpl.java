@@ -21,7 +21,17 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class FlightInstanceServiceImpl implements FlightInstanceService {
 
+    private final com.yu.service.FlightSearchCache cache;
     private final FlightRepository flightRepository;
+    private final com.yu.client.CatalogClient catalog;
+
+    @Override
+    public Page<FlightInstanceResponse> search(String origin, String destination, LocalDate date, Pageable pageable) {
+        String from = origin.trim().toUpperCase(java.util.Locale.ROOT);
+        String to = destination.trim().toUpperCase(java.util.Locale.ROOT);
+        return cache.find(from, to, date, pageable, () -> flightInstanceRepository.search(from, to,
+                date.atStartOfDay(), date.plusDays(1).atStartOfDay(), pageable).map(this::convertToFlightInstanceResponse));
+    }
     private final FlightInstanceRepository flightInstanceRepository;
 
     @Override
@@ -29,16 +39,26 @@ public class FlightInstanceServiceImpl implements FlightInstanceService {
         Flight flight = flightRepository.findById(flightInstanceRequest.getFlightId()).orElseThrow(
                 () -> new Exception("Flight not found with given flightId")
         );
-        // dummy aircraft
-        AircraftResponse aircraftResponse = AircraftResponse.builder()
-                .id(1L)
-                .totalSeats(90)
-                .build();
+        if (!airlineId.equals(flight.getAirlineId())) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.FORBIDDEN, "Flight belongs to another airline");
+        AircraftResponse aircraftResponse = catalog.aircraft(flight.getAircraftId());
+        if (!airlineId.equals(aircraftResponse.getAirlineId()) || aircraftResponse.getTotalSeats() < 1)
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
+                    "Aircraft must belong to the airline and have configured seats");
+        flightInstanceRequest.setDepartureAirportId(flight.getDepartureAirportId());
+        flightInstanceRequest.setArrivalAirportId(flight.getArrivalAirportId());
 
         FlightInstance flightInstance = FlightInstanceMapper.toEntity(flightInstanceRequest, flight);
+        flightInstance.setOriginCode(catalog.airport(flight.getDepartureAirportId()).getIataCode());
+        flightInstance.setDestinationCode(catalog.airport(flight.getArrivalAirportId()).getIataCode());
+        flightInstance.setAircraftModel(aircraftResponse.getModel());
+        flightInstance.setFareUsd(flightInstanceRequest.getFareUsd() == null ?
+                new java.math.BigDecimal("200.00") : flightInstanceRequest.getFareUsd());
+        if (flightInstance.getScheduleId() == null) flightInstance.setScheduleId(flight.getId());
         flightInstance.setTotalSeats(aircraftResponse.getTotalSeats());
         flightInstance.setAvailableSeats(aircraftResponse.getTotalSeats());
         FlightInstance saved = flightInstanceRepository.save(flightInstance);
+        cache.invalidate();
 
 
         return convertToFlightInstanceResponse(saved);
@@ -79,8 +99,14 @@ public class FlightInstanceServiceImpl implements FlightInstanceService {
         );
 
         FlightInstanceMapper.updateEntity(flightInstanceRequest, existing);
+        if (flightInstanceRequest.getDepartureAirportId() != null)
+            existing.setOriginCode(catalog.airport(existing.getDepartureAirportId()).getIataCode());
+        if (flightInstanceRequest.getArrivalAirportId() != null)
+            existing.setDestinationCode(catalog.airport(existing.getArrivalAirportId()).getIataCode());
 
-        return convertToFlightInstanceResponse(flightInstanceRepository.save(existing));
+        FlightInstance updated = flightInstanceRepository.save(existing);
+        cache.invalidate();
+        return convertToFlightInstanceResponse(updated);
     }
 
     @Override
@@ -90,6 +116,28 @@ public class FlightInstanceServiceImpl implements FlightInstanceService {
                 () -> new Exception("flight instance not found")
         );
         flightInstanceRepository.delete(flightInstance);
+        cache.invalidate();
+    }
+
+    private final com.yu.client.InventoryClient inventoryClient;
+
+    @Override
+    public SeatInventory inventory(Long airlineId, Long id) {
+        var departure=flightInstanceRepository.findByIdAndAirlineId(id,airlineId).orElseThrow(
+                () -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        return inventoryClient.snapshot(id,departure.getAvailableSeats());
+    }
+
+    @Override
+    public void changeFare(Long airlineId, Long id, java.math.BigDecimal expected, java.math.BigDecimal fare) {
+        if (flightInstanceRepository.changeFare(id, airlineId, expected, fare) == 0) {
+            if (!flightInstanceRepository.existsByIdAndAirlineId(id, airlineId)) {
+                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
+            }
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
+                    "Fare has changed. Reload the departure before editing.");
+        }
+        cache.invalidate();
     }
 
     private FlightInstanceResponse convertToFlightInstanceResponse(FlightInstance flightInstance) {
@@ -99,10 +147,12 @@ public class FlightInstanceServiceImpl implements FlightInstanceService {
                 .build();
         AirportResponse departureAirport = AirportResponse.builder()
                 .id(flightInstance.getDepartureAirportId())
+                .iataCode(flightInstance.getOriginCode())
                 .build();
 
         AirportResponse arrivalAirport = AirportResponse.builder()
                 .id(flightInstance.getArrivalAirportId())
+                .iataCode(flightInstance.getDestinationCode())
                 .build();
 
         AircraftResponse aircraftResponse = AircraftResponse.builder()

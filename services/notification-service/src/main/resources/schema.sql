@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS ticket_email (
+ booking_id UUID PRIMARY KEY, recipient VARCHAR(320) NOT NULL, document VARCHAR(2000) NOT NULL,
+ sent BOOLEAN DEFAULT FALSE NOT NULL, next_attempt TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+CREATE INDEX IF NOT EXISTS pending_mail ON ticket_email(sent,next_attempt);

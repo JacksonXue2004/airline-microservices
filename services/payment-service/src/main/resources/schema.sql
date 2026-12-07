@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS payment (
+ booking_id CHAR(36) PRIMARY KEY, user_id BIGINT NOT NULL, amount DECIMAL(10,2) NOT NULL,
+ status VARCHAR(20) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS payment_outbox (
+ booking_id CHAR(36) PRIMARY KEY, outcome VARCHAR(16) NOT NULL, sent BOOLEAN NOT NULL DEFAULT FALSE, INDEX(sent)
+);
+CREATE TABLE IF NOT EXISTS razorpay_checkout (
+ booking_id CHAR(36) PRIMARY KEY, cents BIGINT NOT NULL,
+ order_id VARCHAR(64) UNIQUE, payment_id VARCHAR(64) UNIQUE
+);

@@ -22,6 +22,12 @@ public class FlightInstanceController {
 
     private final FlightInstanceService flightInstanceService;
 
+    @GetMapping("/search")
+    public Page<FlightInstanceResponse> search(@RequestParam String origin, @RequestParam String destination,
+                                                @RequestParam LocalDate date, Pageable pageable) {
+        return flightInstanceService.search(origin, destination, date, pageable);
+    }
+
     @PostMapping
     public ResponseEntity<FlightInstanceResponse> createFlightInstance(
             @RequestHeader("X-Airline-Id") Long airlineId,
@@ -58,6 +64,24 @@ public class FlightInstanceController {
         ));
     }
 
+    public record FareChange(
+            @jakarta.validation.constraints.Digits(integer=8, fraction=2) java.math.BigDecimal expectedFareUsd,
+            @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Positive
+            @jakarta.validation.constraints.Digits(integer=8, fraction=2) java.math.BigDecimal fareUsd) {}
+
+    @PatchMapping("/{id}/fare")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeFare(@RequestHeader("X-Airline-Id") Long airlineId, @PathVariable Long id,
+                           @Valid @RequestBody FareChange request) {
+        flightInstanceService.changeFare(airlineId, id, request.expectedFareUsd(), request.fareUsd());
+    }
+
+    @GetMapping("/{id}/inventory")
+    public ResponseEntity<com.yu.payload.response.SeatInventory> inventory(@RequestHeader("X-Airline-Id") Long airlineId,
+                                                                       @PathVariable Long id) {
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(flightInstanceService.inventory(airlineId,id));
+    }
     @PutMapping("/{id}")
     public ResponseEntity<FlightInstanceResponse> updateFlightInstance(
             @PathVariable Long id,

@@ -33,6 +33,9 @@ public class User {
     @Column(nullable = false)
     private UserRole role;
 
+    // Provisioned by an administrator; never taken from public signup data.
+    private Long airlineId;
+
 
     private LocalDateTime createdAt;
 

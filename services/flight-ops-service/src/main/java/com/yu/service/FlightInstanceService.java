@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import java.time.LocalDate;
 
 public interface FlightInstanceService {
+    Page<FlightInstanceResponse> search(String origin, String destination, LocalDate date, Pageable pageable);
 
     FlightInstanceResponse createFlightInstance(
             Long airlineId,
@@ -28,6 +29,10 @@ public interface FlightInstanceService {
             Long id,
             FlightInstanceRequest flightInstanceRequest
     ) throws Exception;
+
+    com.yu.payload.response.SeatInventory inventory(Long airlineId, Long id);
+
+    void changeFare(Long airlineId, Long id, java.math.BigDecimal expected, java.math.BigDecimal fare);
 
     void deleteFlightInstance(Long id) throws Exception;
 }
