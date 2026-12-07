@@ -1,0 +1,54 @@
+services:
+  kafka-volume-init:
+    image: apache/kafka:4.0.0
+    user: "0:0"
+    entrypoint: ["chown", "1000:1000", "/data"]
+    volumes: ["phase4-kafka:/data"]
+  kafka:
+    image: apache/kafka:4.0.0
+    depends_on:
+      kafka-volume-init: {condition: service_completed_successfully}
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx256m
+    volumes: ["phase4-kafka:/tmp/kraft-combined-logs"]
+  payment-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: demo_payment
+      MYSQL_USER: demo_payment
+      MYSQL_PASSWORD: local_payment
+    volumes: ["phase4-payments:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","localhost"]
+      interval: 3s
+      timeout: 3s
+      retries: 50
+  payment:
+    image: eclipse-temurin:21-jre
+    depends_on:
+      payment-db: {condition: service_healthy}
+    volumes: ["./services/payment-service/target/payment-service-0.0.1-SNAPSHOT.jar:/app.jar:ro"]
+    command: ["java","-Xmx160m","-jar","/app.jar"]
+    environment:
+      DISCOVERY_ENABLED: "true"
+      DISCOVERY_URL: http://discovery:8761/eureka/
+      SPRING_DATASOURCE_URL: jdbc:mysql://payment-db:3306/demo_payment?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: demo_payment
+      PAYMENT_MODE: ${PAYMENT_MODE:-simulated}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      SPRING_DATASOURCE_PASSWORD: local_payment
+volumes:
+  phase4-payments: {}
+  phase4-kafka: {}

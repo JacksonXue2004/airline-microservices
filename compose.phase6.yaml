@@ -1,0 +1,10 @@
+services:
+  search-cache:
+    image: redis:7-alpine
+    command: ["redis-server","--maxmemory","48mb","--maxmemory-policy","allkeys-lru","--save","","--appendonly","no"]
+  flight:
+    environment:
+      FLIGHT_SEARCH_CACHE_ENABLED: "true"
+      SPRING_DATA_REDIS_HOST: search-cache
+      SPRING_DATA_REDIS_TIMEOUT: 400ms
+      SPRING_DATA_REDIS_CONNECT_TIMEOUT: 400ms

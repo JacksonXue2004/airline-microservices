@@ -1,0 +1,14 @@
+services:
+  notification:
+    image: eclipse-temurin:21-jre
+    restart: on-failure
+    volumes:
+      - ./services/notification-service/target/notification-service-0.0.1-SNAPSHOT.jar:/app.jar:ro
+      - phase5-notifications:/data
+    working_dir: /
+    command: ["java","-Xmx160m","-jar","/app.jar"]
+  mailpit:
+    image: axllent/mailpit:v1.22.3
+    ports: ["127.0.0.1:18025:8025"]
+volumes:
+  phase5-notifications: {}

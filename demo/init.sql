@@ -1,0 +1,12 @@
+CREATE DATABASE demo_user;
+CREATE USER 'demo_user'@'%' IDENTIFIED BY 'local_user';
+GRANT ALL ON demo_user.* TO 'demo_user'@'%';
+CREATE DATABASE demo_core;
+CREATE USER 'demo_core'@'%' IDENTIFIED BY 'local_core';
+GRANT ALL ON demo_core.* TO 'demo_core'@'%';
+CREATE DATABASE demo_location;
+CREATE USER 'demo_location'@'%' IDENTIFIED BY 'local_location';
+GRANT ALL ON demo_location.* TO 'demo_location'@'%';
+CREATE DATABASE demo_flight;
+CREATE USER 'demo_flight'@'%' IDENTIFIED BY 'local_flight';
+GRANT ALL ON demo_flight.* TO 'demo_flight'@'%';

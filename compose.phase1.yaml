@@ -1,0 +1,76 @@
+name: airline-phase1
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - phase1-data:/var/lib/mysql
+      - ./demo/init.sql:/docker-entrypoint-initdb.d/01-schemas.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  user:
+    image: eclipse-temurin:21-jre
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["127.0.0.1:15001:5001"]
+    volumes:
+      - ./services/user-service/target/user-service-0.0.1-SNAPSHOT.jar:/app.jar:ro
+    command: ["java","-Xmx200m","-jar","/app.jar"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/demo_user?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: demo_user
+      SPRING_DATASOURCE_PASSWORD: local_user
+      JWT_SECRET: demo-only-signing-material-for-isolated-local-airline-env-1234567890
+      CATALOG_CORE_URL: http://core:5002
+      CATALOG_LOCATION_URL: http://location:5004
+  core:
+    image: eclipse-temurin:21-jre
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["127.0.0.1:15002:5002"]
+    volumes:
+      - ./services/airline-core-service/target/airline-core-service-0.0.1-SNAPSHOT.jar:/app.jar:ro
+    command: ["java","-Xmx200m","-jar","/app.jar"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/demo_core?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: demo_core
+      SPRING_DATASOURCE_PASSWORD: local_core
+      JWT_SECRET: demo-only-signing-material-for-isolated-local-airline-env-1234567890
+      CATALOG_CORE_URL: http://core:5002
+      CATALOG_LOCATION_URL: http://location:5004
+  location:
+    image: eclipse-temurin:21-jre
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["127.0.0.1:15004:5004"]
+    volumes:
+      - ./services/location-service/target/location-service-0.0.1-SNAPSHOT.jar:/app.jar:ro
+    command: ["java","-Xmx200m","-jar","/app.jar"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/demo_location?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: demo_location
+      SPRING_DATASOURCE_PASSWORD: local_location
+      JWT_SECRET: demo-only-signing-material-for-isolated-local-airline-env-1234567890
+      CATALOG_CORE_URL: http://core:5002
+      CATALOG_LOCATION_URL: http://location:5004
+  flight:
+    image: eclipse-temurin:21-jre
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["127.0.0.1:15005:5005"]
+    volumes:
+      - ./services/flight-ops-service/target/flight-ops-service-0.0.1-SNAPSHOT.jar:/app.jar:ro
+    command: ["java","-Xmx200m","-jar","/app.jar"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/demo_flight?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: demo_flight
+      SPRING_DATASOURCE_PASSWORD: local_flight
+      JWT_SECRET: demo-only-signing-material-for-isolated-local-airline-env-1234567890
+      CATALOG_CORE_URL: http://core:5002
+      CATALOG_LOCATION_URL: http://location:5004
+volumes:
+  phase1-data: {}

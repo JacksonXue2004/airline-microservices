@@ -1,0 +1,38 @@
+# Overlay for the isolated phase-one stack; keep the same database volume.
+x-client: &client
+  DISCOVERY_ENABLED: "true"
+  DISCOVERY_URL: http://discovery:8761/eureka/
+services:
+  discovery:
+    image: eclipse-temurin:21-jre
+    volumes: ["./cloud/discovery/target/discovery-0.0.1-SNAPSHOT.jar:/app.jar:ro"]
+    command: ["java","-Xmx200m","-jar","/app.jar"]
+  revocations:
+    image: redis:7-alpine
+    command: ["redis-server","--appendonly","yes","--appendfsync","always","--maxmemory-policy","noeviction"]
+    volumes: ["phase2-revocations:/data"]
+  gateway:
+    image: eclipse-temurin:21-jre
+    ports: ["127.0.0.1:15080:8080"]
+    volumes: ["./cloud/gateway/target/gateway-0.0.1-SNAPSHOT.jar:/app.jar:ro"]
+    command: ["java","-Xmx200m","-jar","/app.jar"]
+    environment:
+      JWT_SECRET: ${AIRLINE_PHASE2_SECRET:?Supply a local signing key}
+      DISCOVERY_URL: http://discovery:8761/eureka/
+      SPRING_DATA_REDIS_HOST: revocations
+  user:
+    ports: !reset []
+    environment:
+      <<: *client
+      JWT_SECRET: ${AIRLINE_PHASE2_SECRET:?Supply a local signing key}
+  flight:
+    ports: !reset []
+    environment: *client
+  location:
+    ports: !reset []
+    environment: *client
+  core:
+    ports: !reset []
+    environment: *client
+volumes:
+  phase2-revocations: {}

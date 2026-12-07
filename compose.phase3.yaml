@@ -1,0 +1,48 @@
+services:
+  reservations-db:
+    image: mysql:8.4
+    environment: {MYSQL_RANDOM_ROOT_PASSWORD: "yes"}
+    volumes: ["phase3-data:/var/lib/mysql","./demo/phase3.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro"]
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","localhost"]
+      interval: 3s
+      timeout: 3s
+      retries: 50
+  fare:
+    image: eclipse-temurin:21-jre
+    depends_on:
+      reservations-db: {condition: service_healthy}
+    volumes: ["./services/fare-service/target/fare-service-0.0.1-SNAPSHOT.jar:/app.jar:ro"]
+    command: ["java","-Xmx160m","-jar","/app.jar"]
+    environment:
+      DISCOVERY_ENABLED: "true"
+      DISCOVERY_URL: http://discovery:8761/eureka/
+      SPRING_DATASOURCE_URL: jdbc:mysql://reservations-db:3306/demo_fare?allowPublicKeyRetrieval=true&useSSL=false&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+      SPRING_DATASOURCE_USERNAME: demo_fare
+      SPRING_DATASOURCE_PASSWORD: local_fare
+  inventory:
+    image: eclipse-temurin:21-jre
+    depends_on:
+      reservations-db: {condition: service_healthy}
+    volumes: ["./services/inventory-service/target/inventory-service-0.0.1-SNAPSHOT.jar:/app.jar:ro"]
+    command: ["java","-Xmx160m","-jar","/app.jar"]
+    environment:
+      DISCOVERY_ENABLED: "true"
+      DISCOVERY_URL: http://discovery:8761/eureka/
+      SPRING_DATASOURCE_URL: jdbc:mysql://reservations-db:3306/demo_inventory?allowPublicKeyRetrieval=true&useSSL=false&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+      SPRING_DATASOURCE_USERNAME: demo_inventory
+      SPRING_DATASOURCE_PASSWORD: local_inventory
+  booking:
+    image: eclipse-temurin:21-jre
+    depends_on:
+      reservations-db: {condition: service_healthy}
+    volumes: ["./services/booking-service/target/booking-service-0.0.1-SNAPSHOT.jar:/app.jar:ro"]
+    command: ["java","-Xmx160m","-jar","/app.jar"]
+    environment:
+      DISCOVERY_ENABLED: "true"
+      DISCOVERY_URL: http://discovery:8761/eureka/
+      SPRING_DATASOURCE_URL: jdbc:mysql://reservations-db:3306/demo_booking?allowPublicKeyRetrieval=true&useSSL=false&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+      SPRING_DATASOURCE_USERNAME: demo_booking
+      SPRING_DATASOURCE_PASSWORD: local_booking
+volumes:
+  phase3-data: {}

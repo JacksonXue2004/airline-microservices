@@ -1,0 +1,5 @@
+$kind: http-request
+description: Search published demo departures by origin-local date.
+url: http://localhost:15005/api/flight-instances/search?origin=SFO&destination=JFK&date=2027-05-15
+method: GET
+order: 1000
