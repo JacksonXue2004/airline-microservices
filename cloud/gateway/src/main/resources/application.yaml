@@ -4,6 +4,9 @@ eureka.client.service-url.defaultZone: ${DISCOVERY_URL:http://localhost:8761/eur
 eureka.client.registry-fetch-interval-seconds: 5
 spring.data.redis.timeout: 2s
 spring.data.redis.connect-timeout: 2s
+# Fail fast when a service is down: by default the gateway waits 30 s to connect and has no response timeout.
+spring.cloud.gateway.server.webflux.httpclient.connect-timeout: 2000
+spring.cloud.gateway.server.webflux.httpclient.response-timeout: 15s
 spring.cloud.gateway.server.webflux.routes:
   - id: payments
     uri: lb://payment-service
