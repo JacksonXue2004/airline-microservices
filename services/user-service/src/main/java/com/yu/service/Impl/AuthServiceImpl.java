@@ -10,12 +10,15 @@ import com.yu.repository.UserRepository;
 import com.yu.service.AuthService;
 import com.yu.service.CustomUserDetailsService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 
@@ -26,6 +29,7 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtProvider jwtProvider;
     private final CustomUserDetailsService customUserDetailsService;
+    private volatile String unknownUserHash;
     /*
     1.check if email already exists
     2. Encode password using BCrypt
@@ -39,7 +43,7 @@ public class AuthServiceImpl implements AuthService {
         User existingUser = userRepository.findByEmail(req.getEmail());
 
         if(existingUser != null){
-            throw new Exception("email already registered");
+            throw emailTaken();
         }
         if(req.getRole() != null && req.getRole() != UserRole.ROLE_USER){
             throw new org.springframework.web.server.ResponseStatusException(
@@ -55,7 +59,13 @@ public class AuthServiceImpl implements AuthService {
                 .updatedAt(LocalDateTime.now())
                 .createdAt(LocalDateTime.now())
                 .build();
-        User saveUser = userRepository.save(newUser);
+        User saveUser;
+        try {
+            saveUser = userRepository.saveAndFlush(newUser);
+        } catch (DataIntegrityViolationException raced) {
+            // Another signup with the same email committed first; the unique key decides.
+            throw emailTaken();
+        }
         Authentication authentication = new UsernamePasswordAuthenticationToken(saveUser.getEmail()
                 , null, java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_USER"))
         );
@@ -93,18 +103,39 @@ public class AuthServiceImpl implements AuthService {
         return authResponse;
     }
 
-    private Authentication authenticate(String email, String password) throws Exception {
-        UserDetails userDetails = customUserDetailsService.loadUserByUsername(email);
+    // An unknown email and a wrong password get the same 401, and both pay for one BCrypt check,
+    // so neither the status nor the response time tells a caller which emails are registered.
+    private Authentication authenticate(String email, String password) {
+        UserDetails userDetails;
+        try {
+            userDetails = customUserDetailsService.loadUserByUsername(email);
+        } catch (UsernameNotFoundException unknown) {
+            passwordEncoder.matches(password, unknownUserHash());
+            throw invalidCredentials();
+        }
 
         if (!passwordEncoder.matches(
                 password, userDetails.getPassword()
         )){
-            throw new Exception("invalid password");
+            throw invalidCredentials();
         }
 
         return new UsernamePasswordAuthenticationToken(userDetails,
                 null,
                 userDetails.getAuthorities());
+    }
+
+    private String unknownUserHash() {
+        if (unknownUserHash == null) unknownUserHash = passwordEncoder.encode(java.util.UUID.randomUUID().toString());
+        return unknownUserHash;
+    }
+
+    private static ResponseStatusException invalidCredentials() {
+        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email or password is incorrect");
+    }
+
+    private static ResponseStatusException emailTaken() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
     }
 
 
