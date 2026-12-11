@@ -17,7 +17,7 @@ import java.util.Set;
 @Service
 public class JwtProvider {
 
-    // 密钥从配置读取（jwt.secret -> 环境变量 JWT_SECRET），不再写死在代码里
+    // The signing key comes from configuration (jwt.secret, set from the JWT_SECRET environment variable)
     private final SecretKey key;
 
     public JwtProvider(@Value("${jwt.secret}") String secret) {

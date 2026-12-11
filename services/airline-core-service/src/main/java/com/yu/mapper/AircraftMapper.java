@@ -54,7 +54,7 @@ public class AircraftMapper {
                 .status(aircraft.getStatus())
                 .isAvailable(aircraft.getIsAvailable())
                 // airline info same service - available directly
-                // 三元运算符，若airline不是空，则id就是airline中把id取出来，不然就直接赋值null
+                // The airline's id, or null when the aircraft has no airline
                 .airlineId(aircraft.getAirline() != null ? aircraft.getAirline().getId() : null)
                 .airlineName(aircraft.getAirline() != null ? aircraft.getAirline().getName() : null)
                 .airlineIataCode(aircraft.getAirline() != null ? aircraft.getAirline().getIataCode() : null)

@@ -10,14 +10,14 @@
     <name>Airline System</name>
     <description>Airline GDS Microservices Parent</description>
 
-    <!-- 这个parent下面有哪些子项目 -->
+    <!-- Modules built by this parent -->
     <modules>
         <module>common-lib</module>
         <module>cloud</module>
         <module>services</module>
     </modules>
 
-    <!-- 定义公共变量 -->
+    <!-- Shared properties -->
     <properties>
         <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -28,7 +28,7 @@
         <spring.cloud.version>2025.1.0</spring.cloud.version>
     </properties>
 
-    <!-- 管libraries/dependencies 用什么版本 -->
+    <!-- Library versions the modules use -->
     <dependencyManagement>
         <dependencies>
             <!-- Spring Boot BOM - manages versions for all spring-boot-starter-* dependencies -->
@@ -50,11 +50,11 @@
         </dependencies>
     </dependencyManagement>
 
-    <!-- build/pluginManagement管maven build的工具怎么配置 -->
+    <!-- How the build plugins are configured -->
     <build>
         <pluginManagement>
             <plugins>
-                <!-- Maven中.java 编译成 .class 的 Maven 插件 -->
+                <!-- Compiles the Java sources -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
@@ -65,7 +65,7 @@
                         <parameters>true</parameters>
                     </configuration>
                 </plugin>
-                <!-- “build/package” Spring Boot application 变成可以运行的jar包 -->
+                <!-- Packages each Spring Boot application as an executable jar -->
                 <plugin>
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>

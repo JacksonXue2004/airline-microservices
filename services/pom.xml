@@ -3,18 +3,18 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- services/pom.xml 现在主要扮演的是 Aggregator + 中间 Parent -->
+    <!-- Aggregates the business services and is their parent -->
 
-    <!-- parent pom（root project）是什么 -->
+    <!-- Parent: the root project -->
     <parent>
         <groupId>com.yu</groupId>
         <artifactId>airline-microservices</artifactId>
         <version>0.0.1-SNAPSHOT</version>
-        <!-- 告诉maven去哪里找parent pom -->
+        <!-- Where Maven finds the parent pom -->
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <!-- 当前pom的信息 -->
+    <!-- This module -->
     <artifactId>services</artifactId>
     <packaging>pom</packaging>
     <dependencies><dependency>
@@ -28,7 +28,7 @@
     <description>Aggregator for all business microservices (user, flight, booking, etc,)</description>
 
 
-    <!-- services 下有哪些子项目 -->
+    <!-- Business services -->
     <modules>
         <module>payment-service</module>
         <module>notification-service</module>

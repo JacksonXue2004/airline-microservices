@@ -3,18 +3,18 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- common-lib/pom.xml 现在主要扮演的是  -->
+    <!-- Request, response and enum classes shared by the services -->
 
-    <!-- parent pom（root project）是什么 -->
+    <!-- Parent: the root project -->
     <parent>
         <groupId>com.yu</groupId>
         <artifactId>airline-microservices</artifactId>
         <version>0.0.1-SNAPSHOT</version>
-        <!-- 告诉maven去哪里找parent pom -->
+        <!-- Where Maven finds the parent pom -->
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <!-- 当前pom的信息 -->
+    <!-- This module -->
     <artifactId>common-lib</artifactId>
     <packaging>jar</packaging>
 
@@ -22,24 +22,23 @@
     <description>Shared DTOs, enums, and utilities for airline microservices</description>
 
 
-    <!-- 从spring initializr中添加需要的dependencies然后粘贴进来 -->
+    <!-- Dependencies -->
     <dependencies>
-        <!-- 给 Java 对象做数据校验 @notnull @min @notblank等等的注解 -->
+        <!-- Bean Validation annotations such as @NotNull, @Min and @NotBlank -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
-        <!-- 减少 Java boilerplate code -->
+        <!-- Generates boilerplate code -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
 
-        <!-- 这个dependency在jakarta persistence api网站中获取 -->
-        <!-- version和scope不要 因为version已经在parent bom中管理了，compile本来就是maven默认scope所以也删除 -->
-        <!-- JPA annotation 的 API -->
+        <!-- JPA annotation API -->
+        <!-- No version or scope: the parent BOM manages the version, and compile is the default scope -->
         <dependency>
             <groupId>jakarta.persistence</groupId>
             <artifactId>jakarta.persistence-api</artifactId>
@@ -47,15 +46,15 @@
         </dependency>
 
         <!-- Source: https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-annotations -->
-        <!-- Java Object ↔ JSON 转换工具 -->
+        <!-- JSON serialization -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>
             <optional>true</optional>
         </dependency>
         <!-- Source: https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter -->
-        <!-- scope说明 only be used during testing not in the jar file -->
-        <!-- JUnit 5 的测试框架。 -->
+        <!-- Test scope: used by tests only, not packaged in the jar -->
+        <!-- JUnit 5 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -63,7 +62,7 @@
         </dependency>
     </dependencies>
 
-    <!-- 打包build成jar后，别的service文件可以依赖共享这个jar包 -->
-    <!-- jar file会长这样 target/common-lib-0.0.1-SNAPSHOT.jar -->
+    <!-- Built as a plain jar that the services depend on -->
+    <!-- Output: target/common-lib-0.0.1-SNAPSHOT.jar -->
 
 </project>

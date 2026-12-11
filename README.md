@@ -15,8 +15,12 @@ flowchart LR
     gateway --> payment["payment"]
     flight --> location["location"]
     flight --> inventory["inventory"]
+    flight --> core
     booking --> fare["fare"]
+    fare --> flight
     booking --> inventory
+    booking -->|"refunds"| payment
+    payment -->|"booking check"| booking
     payment -->|"payment results"| results{{"Kafka"}}
     results --> booking
     booking -->|"issued tickets"| tickets{{"Kafka"}}
@@ -56,7 +60,7 @@ postman/        API requests
 
 ## Getting started
 
-Requirements: JDK 17 or newer, Maven, Docker Desktop, Python 3, and Node.js 22.12 or newer. Run the commands in PowerShell from the repository root.
+Requirements: JDK 21, Maven, Docker Desktop, Python 3, and Node.js 22.12 or newer. Run the commands in PowerShell from the repository root.
 
 1. Build the services:
 
