@@ -9,7 +9,7 @@ spring:
   application:
     name: user-service
   datasource:
-    url: jdbc:mysql://localhost:3306/airline_location_db
+    url: jdbc:mysql://localhost:3306/airline_user_db
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD}
   jpa:
