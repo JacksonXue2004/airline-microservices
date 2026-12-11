@@ -16,10 +16,13 @@ from check_clean_install import wait_http
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--pause-demo",action="store_true",help="Stop and restore running airline-phase1 containers.")
+    p.add_argument("--scenarios",default="booking,search",help="Comma-separated: booking, search, isolation, saga, gateway.")
+    p.add_argument("--results",default="results.json",help="File name for the measurements, next to this script.")
     args=p.parse_args()
     project="airline-bench-"+uuid.uuid4().hex[:10]
     env=dict(os.environ,AIRLINE_CHECK_PROJECT=project,AIRLINE_PHASE2_SECRET=secrets.token_urlsafe(64),PAYMENT_MODE="simulated",
-             RAZORPAY_KEY_ID="",RAZORPAY_KEY_SECRET="",RAZORPAY_WEBHOOK_SECRET="")
+             RAZORPAY_KEY_ID="",RAZORPAY_KEY_SECRET="",RAZORPAY_WEBHOOK_SECRET="",
+             AIRLINE_BENCH_SCENARIOS=args.scenarios,AIRLINE_BENCH_RESULTS=args.results)
     def run(cmd, capture=False):
         return subprocess.run(cmd,cwd=ROOT,env=env,check=True,text=True,stdout=subprocess.PIPE if capture else None)
     original=run(["docker","ps","--filter","label=com.docker.compose.project=airline-phase1","--format","{{.Names}}"],True).stdout.split()
