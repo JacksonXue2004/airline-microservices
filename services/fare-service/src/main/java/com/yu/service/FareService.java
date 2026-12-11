@@ -25,7 +25,12 @@ public class FareService {
         this.flights=RestClient.builder().requestFactory(factory).baseUrl(url).build();
     }
     public ReservationQuote quote(long flightId) {
-        var flight=flights.get().uri("/api/flight-instances/{id}",flightId).retrieve().requiredBody(FlightInstanceResponse.class);
+        FlightInstanceResponse flight;
+        try {
+            flight=flights.get().uri("/api/flight-instances/{id}",flightId).retrieve().requiredBody(FlightInstanceResponse.class);
+        } catch(org.springframework.web.client.HttpClientErrorException.NotFound missing) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Departure not found");
+        }
         if (!Boolean.TRUE.equals(flight.getIsActive()) || flight.getStatus()!=FlightStatus.SCHEDULED ||
                 flight.getFareUsd()==null || flight.getAvailableSeats()==null ||
                 !flight.getDepartureDateTime().toLocalDate().isAfter(LocalDate.now(ZoneOffset.UTC))) {

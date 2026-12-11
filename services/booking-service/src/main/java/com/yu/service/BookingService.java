@@ -39,10 +39,14 @@ public class BookingService {
                 repo.decide(booking.id(),accepted);
                 booking=repo.byKey(user,key).orElseThrow();
             }
-            if(!booking.state().equals("HELD")) throw new ResponseStatusException(HttpStatus.CONFLICT,"Seat unavailable or hold expired");
+            // A replay after payment returns the confirmed booking, like any other replay of the same request.
+            if(!booking.state().equals("HELD") && !booking.state().equals("CONFIRMED"))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"Seat unavailable or hold expired");
             return booking;
         } catch(HttpClientErrorException.Conflict unavailable) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Departure unavailable",unavailable);
+        } catch(HttpClientErrorException.NotFound missing) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Departure not found",missing);
         } catch(RestClientException unavailable) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Retry with the same request key",unavailable);
         }

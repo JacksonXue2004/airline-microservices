@@ -67,7 +67,8 @@ public class FlightInstanceServiceImpl implements FlightInstanceService {
     @Override
     public FlightInstanceResponse getFlightInstanceById(Long id) throws Exception {
         FlightInstance flightInstance = flightInstanceRepository.findById(id).orElseThrow(
-                () -> new Exception("flight instance not found with id" + id)
+                () -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Flight instance " + id + " not found")
         );
         return convertToFlightInstanceResponse(flightInstance);
     }
